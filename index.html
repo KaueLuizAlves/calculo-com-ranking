@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Média & Ranking CFP — 20 Alunos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="media-box">
+        <div class="aluno-selector-row">
+          <label for="selectAlunoAtivo" class="aluno-lbl">Aluno:</label>
+          <select id="selectAlunoAtivo" class="select-aluno" aria-label="Selecionar aluno ativo"></select>
+          <button type="button" class="btn-modo" id="btnRenomearAluno" title="Editar nome do aluno">Renomear</button>
+          <button type="button" class="btn-modo btn-modo-alt" id="btnRankingRapido" title="Ir para o ranking">Ranking</button>
+        </div>
+
+        <div class="media-label">
+          <span id="modoLabel">Média por VA (49)</span>
+          <button type="button" class="btn-modo" id="btnAlternarModo" title="Alternar cálculo">
+            Alternar critério
+          </button>
+        </div>
+        <div class="media-valor-row">
+          <span class="media-numero" id="mediaGeral">--</span>
+          <span class="media-sub" id="mediaDetalhe" title="Toque para alternar casas decimais">/10 · 0 de 49 VAs</span>
+          <span class="posicao-pill" id="posicaoAlunoPill">Posição: --</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-icon" id="btnBackup" title="Backup da turma">
+          Backup
+        </button>
+        <button type="button" class="btn-icon btn-danger" id="btnLimpar" title="Limpar notas">
+          Limpar
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-abas" aria-label="Navegação principal">
+      <div class="nav-abas-inner">
+        <button type="button" class="aba-btn ativa" data-aba="disciplinas">
+          Disciplinas <span class="badge" id="badgeTotal">44</span>
+        </button>
+        <button type="button" class="aba-btn" data-aba="pendentes">
+          Pendentes <span class="badge badge-warn" id="badgePendentes">44</span>
+        </button>
+        <button type="button" class="aba-btn" data-aba="grafico">
+          Gráfico Matérias <span class="badge badge-info" id="badgeAvaliadas">0</span>
+        </button>
+        <button type="button" class="aba-btn" data-aba="ranking">
+          Ranking (20) <span class="badge badge-ok" id="badgeRankingAtivos">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ABA 1: DISCIPLINAS DO ALUNO ATIVO -->
+    <section id="viewDisciplinas" class="view-section">
+      <div class="filtros-bar">
+        <div class="busca-wrap">
+          <input type="search" id="campoBusca" placeholder="Buscar disciplina ou número..." autocomplete="off" />
+        </div>
+        <div class="chips-area" id="chipsArea">
+          <button type="button" class="chip ativo" data-area="TODAS">Todas (44)</button>
+          <button type="button" class="chip" data-area="FUNDAMENTAL">Fundamental (17)</button>
+          <button type="button" class="chip" data-area="PROFISSIONAL">Profissional / Op. (21)</button>
+          <button type="button" class="chip" data-area="COMPLEMENTAR">Complementar (6)</button>
+        </div>
+      </div>
+
+      <div id="listaDisciplinas" class="lista-disciplinas"></div>
+    </section>
+
+    <!-- ABA 2: PENDENTES DO ALUNO ATIVO -->
+    <section id="viewPendentes" class="view-section oculto">
+      <div class="resumo-pendentes-card">
+        <div>
+          <h2 class="sec-titulo" id="tituloPendentesAluno">Pendências do Aluno</h2>
+          <p class="sec-sub" id="textoResumoPendentes">Calculando pendências...</p>
+        </div>
+        <div class="pendentes-kpis">
+          <div class="kpi-pill">
+            <span class="kpi-val" id="kpiVAsFaltantes">49</span>
+            <span class="kpi-lbl">VAs faltando</span>
+          </div>
+          <div class="kpi-pill">
+            <span class="kpi-val" id="kpiEstagiosFaltantes">6</span>
+            <span class="kpi-lbl">Estágios</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chips-area" id="chipsPendentes">
+        <button type="button" class="chip ativo" data-filtro-pend="TODAS">Todas pendentes</button>
+        <button type="button" class="chip" data-filtro-pend="PARCIAL">Em andamento (parciais)</button>
+        <button type="button" class="chip" data-filtro-pend="ZERADA">Sem nenhuma nota</button>
+        <button type="button" class="chip" data-filtro-pend="CONCEITO">Estágios (Apto/Inapto)</button>
+      </div>
+
+      <div id="listaPendentes" class="lista-disciplinas" style="margin-top: 12px;"></div>
+    </section>
+
+    <!-- ABA 3: GRÁFICO INDIVIDUAL DAS MATÉRIAS -->
+    <section id="viewGrafico" class="view-section oculto">
+      <div class="grafico-card">
+        <div class="grafico-header">
+          <div>
+            <h2 class="sec-titulo" id="tituloGraficoAluno">Desempenho por Matéria</h2>
+            <p class="sec-sub">Toque ou clique em uma barra para ver o detalhamento das VAs</p>
+          </div>
+          <div class="grafico-controles">
+            <select id="selectAreaGrafico" class="select-ctrl" aria-label="Filtrar área no gráfico">
+              <option value="TODAS">Todas as áreas (38)</option>
+              <option value="FUNDAMENTAL">Fundamental (17)</option>
+              <option value="PROFISSIONAL">Profissional / Op. (21)</option>
+            </select>
+            <select id="selectOrdemGrafico" class="select-ctrl" aria-label="Ordenar gráfico">
+              <option value="ID">Ordem da grade</option>
+              <option value="DESC">Maior média</option>
+              <option value="ASC">Menor média</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="legenda-grafico">
+          <span><i class="dot dot-ok"></i> Média ≥ 7,0</span>
+          <span><i class="dot dot-warn"></i> Média &lt; 7,0</span>
+          <span><i class="dot dot-pend"></i> Sem nota</span>
+          <span><i class="linha-media-ref"></i> Média do aluno</span>
+        </div>
+
+        <div id="detalheBarraSelecionada" class="tooltip-fixo">
+          Selecione uma matéria no gráfico abaixo para ver o detalhamento das VAs.
+        </div>
+
+        <div class="grafico-scroll-wrap">
+          <div id="containerSvgGrafico" class="grafico-svg-host"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: RANKING DA TURMA (20 ALUNOS) -->
+    <section id="viewRanking" class="view-section oculto">
+      <div class="grafico-card">
+        <div class="grafico-header">
+          <div>
+            <h2 class="sec-titulo">Gráfico de Ranking da Turma (20 Alunos)</h2>
+            <p class="sec-sub" id="subtituloRanking">Ordenado pelo critério atual — toque em uma barra para inspecionar</p>
+          </div>
+          <div class="pendentes-kpis">
+            <div class="kpi-pill">
+              <span class="kpi-val" id="kpiMediaTurma">--</span>
+              <span class="kpi-lbl">Média da turma</span>
+            </div>
+            <div class="kpi-pill">
+              <span class="kpi-val" id="kpiAlunosComNota">0/20</span>
+              <span class="kpi-lbl">Com notas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="legenda-grafico">
+          <span><i class="dot dot-gold"></i> 1º lugar</span>
+          <span><i class="dot dot-ok"></i> Média ≥ 7,0</span>
+          <span><i class="dot dot-warn"></i> Média &lt; 7,0</span>
+          <span><i class="dot dot-pend"></i> Sem notas</span>
+          <span><i class="linha-media-ref"></i> Média da turma</span>
+        </div>
+
+        <div id="detalheRankingSelecionado" class="tooltip-fixo">
+          Toque em uma barra do ranking abaixo para ver o resumo do aluno ou abrir suas notas.
+        </div>
+
+        <div class="grafico-scroll-wrap">
+          <div id="containerSvgRanking" class="grafico-svg-host"></div>
+        </div>
+      </div>
+
+      <div class="grafico-card" style="margin-top: 14px;">
+        <div class="grafico-header">
+          <div>
+            <h2 class="sec-titulo">Classificação e Nomes dos 20 Alunos</h2>
+            <p class="sec-sub">Clique no nome para editar ou em "Abrir" para lançar/ver as notas</p>
+          </div>
+        </div>
+
+        <div class="tabela-wrap">
+          <table class="tabela-ranking">
+            <thead>
+              <tr>
+                <th>Pos.</th>
+                <th>Aluno</th>
+                <th>Média</th>
+                <th>VAs</th>
+                <th>Estágios</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRanking"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackup" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Backup Completo da Turma (20 Alunos)</h2>
+        <button type="button" class="btn-fechar" id="btnFecharModal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Os nomes e notas dos 20 alunos ficam salvos neste navegador. Exporte um arquivo JSON para guardar ou transferir para outro aparelho.
+      </p>
+      <div class="modal-acoes">
+        <button type="button" class="btn-primario" id="btnExportar">Exportar JSON</button>
+        <label class="btn-secundario" for="inputImportar">Importar JSON</label>
+        <input type="file" id="inputImportar" accept=".json,application/json" hidden />
+      </div>
+      <textarea id="areaJson" class="json-preview" rows="6" placeholder="O conteúdo JSON aparecerá aqui ao exportar ou pode ser colado para restaurar..."></textarea>
+      <div class="modal-footer-acoes">
+        <button type="button" class="btn-secundario" id="btnCopiarJson">Copiar JSON</button>
+        <button type="button" class="btn-primario" id="btnAplicarJsonTexto">Restaurar do texto</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
